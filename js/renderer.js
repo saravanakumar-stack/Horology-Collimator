@@ -16,6 +16,10 @@ export class Renderer {
     this.pixelRatio = 0;
     this.background = null;
     this.gearAnimator = null;
+    this.interactionManager = null;
+    this.stateManager = null;
+    this.puzzle = null;
+    this.audioManager = null;
     this.boundHandleResize = () => this.resize();
 
     window.addEventListener("resize", this.boundHandleResize);
@@ -28,6 +32,22 @@ export class Renderer {
 
   setGearAnimator(gearAnimator) {
     this.gearAnimator = gearAnimator;
+  }
+
+  setInteractionManager(interactionManager) {
+    this.interactionManager = interactionManager;
+  }
+
+  setStateManager(stateManager) {
+    this.stateManager = stateManager;
+  }
+
+  setPuzzle(puzzle) {
+    this.puzzle = puzzle;
+  }
+
+  setAudioManager(audioManager) {
+    this.audioManager = audioManager;
   }
 
   resize() {
@@ -67,6 +87,285 @@ export class Renderer {
     if (this.gearAnimator) {
       this.gearAnimator.render(this.context);
     }
+  }
+
+  renderInteractions() {
+    if (!this.interactionManager) {
+      return;
+    }
+
+    for (const object of this.interactionManager.objects) {
+      if (!object.hovered && !object.selected) {
+        continue;
+      }
+
+      const ctx = this.context;
+      ctx.save();
+      ctx.translate(object.x, object.y);
+      ctx.rotate(object.rotation);
+      ctx.strokeStyle = "rgba(235, 198, 119, 0.82)";
+      ctx.lineWidth = object.selected ? 4 : 2.5;
+      ctx.shadowColor = "rgba(226, 177, 88, 0.78)";
+      ctx.shadowBlur = object.selected ? 14 : 8;
+
+      if (object.type === "escapement") {
+        ctx.strokeRect(-object.width / 2 - 7, -object.height / 2 - 7, object.width + 14, object.height + 14);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, object.radius + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  renderEntities(entityManager) {
+    if (entityManager) {
+      entityManager.render(this.context);
+    }
+  }
+
+  renderPuzzle(puzzle) {
+    if (!puzzle) {
+      return;
+    }
+
+    const ctx = this.context;
+    const status = puzzle.getStatus();
+
+    ctx.save();
+    ctx.translate(puzzle.socket.x, puzzle.socket.y);
+    ctx.strokeStyle = puzzle.gearPlaced ? "#f1d18f" : "rgba(205, 167, 97, 0.75)";
+    ctx.fillStyle = puzzle.gearPlaced ? "rgba(214, 176, 106, 0.18)" : "rgba(10, 15, 21, 0.82)";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, puzzle.socket.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.rotate(puzzle.activationProgress * Math.PI * 2);
+    ctx.strokeStyle = "rgba(232, 200, 132, 0.5)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 12; i += 1) {
+      const angle = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * 52, Math.sin(angle) * 52);
+      ctx.lineTo(Math.cos(angle) * 58, Math.sin(angle) * 58);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 13, 19, 0.92)";
+    ctx.fillRect(24, 24, 308, 112);
+    ctx.strokeStyle = "rgba(210, 174, 107, 0.72)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, 308, 112);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 13px Georgia";
+    ctx.fillText("CURRENT OBJECTIVE", 42, 48);
+    ctx.fillStyle = "#e9e4d6";
+    ctx.font = "16px Georgia";
+    ctx.fillText(status.gearPlaced ? "Adjust pressure to 60%" : "Place gear in the socket", 42, 76);
+
+    ctx.fillStyle = status.gearPlaced ? "#79b58d" : "#d6b06a";
+    ctx.font = "700 14px Georgia";
+    ctx.fillText(status.gearPlaced ? "GEAR: SEALED" : "GEAR: PENDING", 42, 106);
+
+    ctx.fillStyle = "rgba(8, 13, 19, 0.92)";
+    ctx.fillRect(948, 24, 308, 112);
+    ctx.strokeRect(948, 24, 308, 112);
+
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 13px Georgia";
+    ctx.fillText("PRESSURE", 968, 48);
+
+    ctx.fillStyle = "#161d26";
+    ctx.fillRect(968, 62, 268, 18);
+    ctx.fillStyle = status.pressure === status.targetPressure ? "#77b88c" : "#c49a55";
+    ctx.fillRect(968, 62, 268 * status.pressure / 100, 18);
+    ctx.strokeStyle = "rgba(236, 205, 143, 0.8)";
+    ctx.strokeRect(968, 62, 268, 18);
+
+    ctx.fillStyle = "#e9e4d6";
+    ctx.font = "700 14px Georgia";
+    ctx.fillText(`${status.pressure}%  / TARGET 60%`, 968, 112);
+
+    ctx.fillStyle = "rgba(8, 13, 19, 0.94)";
+    ctx.fillRect(390, 624, 500, 72);
+    ctx.strokeStyle = status.feedbackType === "invalid" ? "#b96a57" : (status.feedbackType === "success" ? "#82b98f" : "rgba(210, 174, 107, 0.72)");
+    ctx.strokeRect(390, 624, 500, 72);
+    ctx.textAlign = "center";
+    ctx.fillStyle = status.feedbackType === "invalid" ? "#d99a82" : "#ead39a";
+    ctx.font = "700 15px Georgia";
+    ctx.fillText(status.feedback, 640, 660);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 12px Georgia";
+    ctx.fillText(`MACHINE: ${status.status.toUpperCase()}`, 42, 154);
+
+    this.drawControlButton(1040, 38, 40, 44, "R", "restart");
+    this.drawControlButton(1088, 38, 52, 44, this.audioManager && this.audioManager.musicEnabled ? "M:ON" : "M:OFF", "music");
+    this.drawControlButton(1148, 38, 52, 44, this.audioManager && this.audioManager.effectsEnabled ? "S:ON" : "S:OFF", "sound");
+    this.drawControlButton(1208, 38, 40, 44, "II", "pause");
+
+    if (status.completed) {
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(214, 176, 106, 0.95)";
+      ctx.font = "700 36px Georgia";
+      ctx.fillText("PUZZLE COMPLETE", 640, 185);
+    }
+
+    ctx.restore();
+  }
+
+  drawControlButton(x, y, width, height, label) {
+    const ctx = this.context;
+    ctx.fillStyle = "rgba(43, 49, 55, 0.96)";
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = "rgba(214, 176, 106, 0.82)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, width, height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 12px Georgia";
+    ctx.fillText(label, x + width / 2, y + height / 2);
+  }
+
+  renderState() {
+    if (!this.stateManager || this.stateManager.isPlaying()) {
+      return;
+    }
+
+    const ctx = this.context;
+    ctx.save();
+    ctx.fillStyle = "rgba(5, 9, 14, 0.82)";
+    ctx.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    if (this.stateManager.isMenu()) {
+      this.drawMenu();
+    } else if (this.stateManager.isPaused()) {
+      this.drawPauseScreen();
+    } else {
+      this.drawGameOverScreen();
+    }
+
+    ctx.restore();
+  }
+
+  drawPanel(width = 520, height = 380) {
+    const ctx = this.context;
+    const x = (this.logicalWidth - width) / 2;
+    const y = (this.logicalHeight - height) / 2;
+
+    const panelGradient = ctx.createLinearGradient(x, y, x + width, y + height);
+    panelGradient.addColorStop(0, "rgba(28, 39, 53, 0.97)");
+    panelGradient.addColorStop(0.55, "rgba(13, 21, 30, 0.98)");
+    panelGradient.addColorStop(1, "rgba(39, 31, 22, 0.97)");
+
+    ctx.fillStyle = panelGradient;
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = "rgba(218, 181, 111, 0.9)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, width, height);
+
+    ctx.strokeStyle = "rgba(255, 225, 164, 0.32)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 9, y + 9, width - 18, height - 18);
+  }
+
+  drawMenu() {
+    const ctx = this.context;
+
+    if (this.stateManager.menuView === "main") {
+      this.drawPanel(560, 410);
+      ctx.fillStyle = "#ead39a";
+      ctx.font = "700 18px Georgia";
+      ctx.letterSpacing = "3px";
+      ctx.fillText("PRECISION MECHANISM", 640, 250);
+
+      ctx.fillStyle = "#f1e7c8";
+      ctx.font = "700 46px Georgia";
+      ctx.fillText("HOROLOGY", 640, 292);
+      ctx.fillStyle = "#d6b06a";
+      ctx.fillText("COLLIMATOR", 640, 338);
+
+      this.drawStateButton("start", "START GAME");
+      this.drawStateButton("instructions", "INSTRUCTIONS");
+      this.drawStateButton("settings", "SETTINGS");
+    } else {
+      this.drawPanel(620, 420);
+
+      ctx.fillStyle = "#ead39a";
+      ctx.font = "700 34px Georgia";
+      ctx.fillText(this.stateManager.menuView === "instructions" ? "INSTRUCTIONS" : "SETTINGS", 640, 250);
+
+      ctx.fillStyle = "#c9c1aa";
+      ctx.font = "20px Georgia";
+      if (this.stateManager.menuView === "instructions") {
+        ctx.fillText("Select and drag the brass components.", 640, 330);
+        ctx.fillText("Press Escape to return or pause.", 640, 370);
+      } else {
+        ctx.fillText("Settings controls are reserved for a future task.", 640, 350);
+      }
+
+      this.drawStateButton("back", "BACK");
+    }
+  }
+
+  drawPauseScreen() {
+    this.drawPanel(520, 330);
+    const ctx = this.context;
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 42px Georgia";
+    ctx.fillText("MECHANISM PAUSED", 640, 290);
+    this.drawStateButton("resume", "RESUME");
+    this.drawStateButton("menu", "MAIN MENU");
+  }
+
+  drawGameOverScreen() {
+    this.drawPanel(520, 330);
+    const ctx = this.context;
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 42px Georgia";
+    ctx.fillText("MECHANISM STOPPED", 640, 290);
+    this.drawStateButton("again", "PLAY AGAIN");
+    this.drawStateButton("menu", "MAIN MENU");
+  }
+
+  drawStateButton(id, label) {
+    const button = this.stateManager.buttons.find((item) => item.id === id);
+    if (!button) {
+      return;
+    }
+
+    const ctx = this.context;
+    const x = button.x - button.width / 2;
+    const y = button.y - button.height / 2;
+
+    ctx.fillStyle = button.hovered
+      ? "rgba(168, 123, 65, 0.82)"
+      : "rgba(63, 48, 33, 0.92)";
+    ctx.fillRect(x, y, button.width, button.height);
+
+    ctx.strokeStyle = button.hovered
+      ? "#f1d18f"
+      : "rgba(208, 171, 106, 0.9)";
+    ctx.lineWidth = button.hovered ? 3 : 2;
+    ctx.strokeRect(x, y, button.width, button.height);
+
+    ctx.fillStyle = "#f1e7c8";
+    ctx.font = "700 17px Georgia";
+    ctx.fillText(label, button.x, button.y + 1);
   }
 
   destroy() {

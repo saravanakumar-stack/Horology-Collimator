@@ -19,7 +19,6 @@ export class PocketWatchBackground {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.drawBase(ctx);
-    this.drawOuterMechanism(ctx);
     this.drawInnerPlate(ctx);
     this.drawClockwork(ctx);
     this.drawScrewDetails(ctx);
@@ -166,9 +165,6 @@ export class PocketWatchBackground {
     }
 
     ctx.restore();
-
-    this.drawGear(ctx, 640, 360, 112, 20, 0.47, 0.08, "rgba(90, 67, 43, 0.68)");
-    this.drawGear(ctx, 640, 360, 58, 12, 0.42, 0.18, "rgba(151, 112, 61, 0.62)");
 
     ctx.save();
     ctx.strokeStyle = "rgba(215, 177, 103, 0.22)";

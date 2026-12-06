@@ -9,9 +9,49 @@
 </head>
 <body>
   <main class="game-shell" aria-label="Horology Collimator game">
-    <canvas id="game-canvas" width="1280" height="720">
-      Your browser does not support HTML5 Canvas.
-    </canvas>
+    <section class="game-interface">
+      <header class="game-header">
+        <div class="clock-mark" aria-hidden="true">
+          <span class="clock-hand clock-hand-hour"></span>
+          <span class="clock-hand clock-hand-minute"></span>
+          <span class="clock-pin"></span>
+        </div>
+
+        <div class="title-lockup">
+          <p class="title-kicker">Precision Mechanism</p>
+          <h1>Horology <span>Collimator</span></h1>
+        </div>
+
+        <div class="header-seal" aria-hidden="true">HC</div>
+      </header>
+
+      <div class="canvas-stage">
+        <div class="canvas-frame">
+          <span class="corner corner-top-left" aria-hidden="true"></span>
+          <span class="corner corner-top-right" aria-hidden="true"></span>
+          <span class="corner corner-bottom-left" aria-hidden="true"></span>
+          <span class="corner corner-bottom-right" aria-hidden="true"></span>
+
+          <canvas id="game-canvas" width="1280" height="720">
+            Your browser does not support HTML5 Canvas.
+          </canvas>
+        </div>
+      </div>
+
+      <footer class="game-footer">
+        <div class="footer-title">
+          <span>Horology Collimator</span>
+          <span class="version">v1.0</span>
+        </div>
+
+        <div class="controls" aria-label="Keyboard controls">
+          <span class="control-label">Controls</span>
+          <span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+          <span class="control-divider"></span>
+          <span class="key-group"><kbd>Esc</kbd></span>
+        </div>
+      </footer>
+    </section>
   </main>
 
   <script type="module" src="js/main.js"></script>

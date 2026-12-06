@@ -15,6 +15,7 @@ export class Renderer {
     this.logicalHeight = logicalHeight;
     this.pixelRatio = 0;
     this.background = null;
+    this.gearAnimator = null;
     this.boundHandleResize = () => this.resize();
 
     window.addEventListener("resize", this.boundHandleResize);
@@ -23,6 +24,10 @@ export class Renderer {
 
   setBackground(background) {
     this.background = background;
+  }
+
+  setGearAnimator(gearAnimator) {
+    this.gearAnimator = gearAnimator;
   }
 
   resize() {
@@ -55,6 +60,12 @@ export class Renderer {
   renderBackground() {
     if (this.background) {
       this.background.render(this.context);
+    }
+  }
+
+  renderGearAnimations() {
+    if (this.gearAnimator) {
+      this.gearAnimator.render(this.context);
     }
   }
 

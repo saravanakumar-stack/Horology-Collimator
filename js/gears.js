@@ -10,7 +10,6 @@ export class GearAnimator {
       { cx: 640, cy: 360, radius: 58, teeth: 12, innerRatio: 0.42, angle: 0.18, speed: -0.46, color: "rgba(151, 112, 61, 0.62)" }
     ];
 
-    this.gears.forAll = undefined;
     this.cacheSprites();
   }
 

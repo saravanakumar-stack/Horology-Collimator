@@ -1,6 +1,7 @@
 import { Renderer } from "./renderer.js";
 import { PocketWatchBackground } from "./background.js";
 import { GearAnimator } from "./gears.js";
+import { Input } from "./input.js";
 
 export class Game {
   constructor(canvas) {
@@ -13,6 +14,11 @@ export class Game {
     this.renderer.setBackground(this.background);
     this.gearAnimator = new GearAnimator();
     this.renderer.setGearAnimator(this.gearAnimator);
+    this.input = new Input(
+      canvas,
+      this.renderer.logicalWidth,
+      this.renderer.logicalHeight
+    );
     this.running = false;
     this.frameRequest = null;
     this.lastTimestamp = null;
@@ -47,6 +53,8 @@ export class Game {
     this.lastTimestamp = timestamp;
     this.update(deltaTime);
     this.render();
+
+    this.input.update();
 
     this.frameRequest = window.requestAnimationFrame(this.boundFrame);
   }
@@ -86,6 +94,7 @@ export class Game {
     this.running = false;
     document.removeEventListener("visibilitychange", this.boundHandleVisibility);
     this.gearAnimator.destroy();
+    this.input.destroy();
     this.renderer.destroy();
   }
 }

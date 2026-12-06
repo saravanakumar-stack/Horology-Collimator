@@ -20,9 +20,14 @@ export class Renderer {
     this.stateManager = null;
     this.puzzle = null;
     this.audioManager = null;
+    this.levelManager = null;
     this.boundHandleResize = () => this.resize();
 
     window.addEventListener("resize", this.boundHandleResize);
+    if (window.visualViewport) {
+      this.boundHandleVisualViewport = () => this.resize();
+      window.visualViewport.addEventListener("resize", this.boundHandleVisualViewport);
+    }
     this.resize();
   }
 
@@ -48,6 +53,10 @@ export class Renderer {
 
   setAudioManager(audioManager) {
     this.audioManager = audioManager;
+  }
+
+  setLevelManager(levelManager) {
+    this.levelManager = levelManager;
   }
 
   resize() {
@@ -135,24 +144,29 @@ export class Renderer {
     const status = puzzle.getStatus();
 
     ctx.save();
-    ctx.translate(puzzle.socket.x, puzzle.socket.y);
-    ctx.strokeStyle = puzzle.gearPlaced ? "#f1d18f" : "rgba(205, 167, 97, 0.75)";
-    ctx.fillStyle = puzzle.gearPlaced ? "rgba(214, 176, 106, 0.18)" : "rgba(10, 15, 21, 0.82)";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(0, 0, puzzle.socket.radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.rotate(puzzle.activationProgress * Math.PI * 2);
-    ctx.strokeStyle = "rgba(232, 200, 132, 0.5)";
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 12; i += 1) {
-      const angle = (i / 12) * Math.PI * 2;
+    for (const socket of puzzle.sockets) {
+      const gear = puzzle.gears.find((item) => item.id === socket.gearId);
+      ctx.save();
+      ctx.translate(socket.x, socket.y);
+      ctx.strokeStyle = gear?.placed ? "#f1d18f" : "rgba(205, 167, 97, 0.75)";
+      ctx.fillStyle = gear?.placed ? "rgba(214, 176, 106, 0.18)" : "rgba(10, 15, 21, 0.82)";
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(angle) * 52, Math.sin(angle) * 52);
-      ctx.lineTo(Math.cos(angle) * 58, Math.sin(angle) * 58);
+      ctx.arc(0, 0, socket.radius, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
+
+      ctx.rotate(puzzle.activationProgress * Math.PI * 2);
+      ctx.strokeStyle = "rgba(232, 200, 132, 0.5)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 12; i += 1) {
+        const angle = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(angle) * socket.radius * 0.78, Math.sin(angle) * socket.radius * 0.78);
+        ctx.lineTo(Math.cos(angle) * socket.radius * 0.88, Math.sin(angle) * socket.radius * 0.88);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     ctx.restore();
 
@@ -170,11 +184,11 @@ export class Renderer {
     ctx.fillText("CURRENT OBJECTIVE", 42, 48);
     ctx.fillStyle = "#e9e4d6";
     ctx.font = "16px Georgia";
-    ctx.fillText(status.gearPlaced ? "Adjust pressure to 60%" : "Place gear in the socket", 42, 76);
+    ctx.fillText(status.gearPlaced ? `Adjust pressure to ${status.targetPressure}%` : `Place ${status.totalGears - status.placedCount} gear(s)`, 42, 76);
 
     ctx.fillStyle = status.gearPlaced ? "#79b58d" : "#d6b06a";
     ctx.font = "700 14px Georgia";
-    ctx.fillText(status.gearPlaced ? "GEAR: SEALED" : "GEAR: PENDING", 42, 106);
+    ctx.fillText(`GEARS: ${status.placedCount}/${status.totalGears}`, 42, 106);
 
     ctx.fillStyle = "rgba(8, 13, 19, 0.92)";
     ctx.fillRect(948, 24, 308, 112);
@@ -193,7 +207,7 @@ export class Renderer {
 
     ctx.fillStyle = "#e9e4d6";
     ctx.font = "700 14px Georgia";
-    ctx.fillText(`${status.pressure}%  / TARGET 60%`, 968, 112);
+    ctx.fillText(`${status.pressure}%  / TARGET ${status.targetPressure}%`, 968, 112);
 
     ctx.fillStyle = "rgba(8, 13, 19, 0.94)";
     ctx.fillRect(390, 624, 500, 72);
@@ -209,6 +223,11 @@ export class Renderer {
     ctx.font = "700 12px Georgia";
     ctx.fillText(`MACHINE: ${status.status.toUpperCase()}`, 42, 154);
 
+    if (this.levelManager) {
+      const level = this.levelManager.getCurrentLevel();
+      ctx.fillText(`LEVEL ${level.id}: ${level.name}`, 42, 174);
+    }
+
     this.drawControlButton(1040, 38, 40, 44, "R", "restart");
     this.drawControlButton(1088, 38, 52, 44, this.audioManager && this.audioManager.musicEnabled ? "M:ON" : "M:OFF", "music");
     this.drawControlButton(1148, 38, 52, 44, this.audioManager && this.audioManager.effectsEnabled ? "S:ON" : "S:OFF", "sound");
@@ -219,6 +238,20 @@ export class Renderer {
       ctx.fillStyle = "rgba(214, 176, 106, 0.95)";
       ctx.font = "700 36px Georgia";
       ctx.fillText("PUZZLE COMPLETE", 640, 185);
+
+      const coarse = window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+      const rect = this.canvas.getBoundingClientRect();
+      const scaleY = rect.height / 720;
+      const completionHeight = coarse ? Math.max(58, 44 / scaleY) : 58;
+      if (coarse) {
+        this.drawCompletionButton(480, 270, 320, completionHeight, this.levelManager?.currentLevelIndex < 4 ? "NEXT LEVEL" : "MASTER COMPLETED");
+        this.drawCompletionButton(480, 430, 320, completionHeight, "RETRY LEVEL");
+        this.drawCompletionButton(480, 590, 320, completionHeight, "LEVEL SELECTION");
+      } else {
+        this.drawCompletionButton(480, 520, 320, 58, this.levelManager?.currentLevelIndex < 4 ? "NEXT LEVEL" : "MASTER COMPLETED");
+        this.drawCompletionButton(480, 590, 320, 58, "RETRY LEVEL");
+        this.drawCompletionButton(480, 660, 320, 48, "LEVEL SELECTION");
+      }
     }
 
     ctx.restore();
@@ -287,21 +320,48 @@ export class Renderer {
     const ctx = this.context;
 
     if (this.stateManager.menuView === "main") {
-      this.drawPanel(560, 410);
+      const compact = window.matchMedia?.("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+      this.drawPanel(compact ? 560 : 560, compact ? 620 : 410);
       ctx.fillStyle = "#ead39a";
       ctx.font = "700 18px Georgia";
-      ctx.letterSpacing = "3px";
-      ctx.fillText("PRECISION MECHANISM", 640, 250);
+      ctx.fillText("PRECISION MECHANISM", 640, compact ? 85 : 250);
 
       ctx.fillStyle = "#f1e7c8";
       ctx.font = "700 46px Georgia";
-      ctx.fillText("HOROLOGY", 640, 292);
+      ctx.fillText("HOROLOGY", 640, compact ? 125 : 292);
       ctx.fillStyle = "#d6b06a";
-      ctx.fillText("COLLIMATOR", 640, 338);
+      ctx.fillText("COLLIMATOR", 640, compact ? 165 : 338);
 
       this.drawStateButton("start", "START GAME");
+      this.drawStateButton("levels", "LEVEL SELECTION");
       this.drawStateButton("instructions", "INSTRUCTIONS");
       this.drawStateButton("settings", "SETTINGS");
+    } else if (this.stateManager.menuView === "levels") {
+      this.drawPanel(760, 480);
+      ctx.fillStyle = "#ead39a";
+      ctx.font = "700 34px Georgia";
+      ctx.fillText("LEVEL SELECTION", 640, 245);
+
+      for (let i = 0; i < 5; i += 1) {
+        const button = this.stateManager.buttons.find((item) => item.id === `level-${i + 1}`);
+        if (!button) continue;
+        const level = this.levelManager?.levels[i];
+        const unlocked = button.unlocked;
+        const x = button.x - button.width / 2;
+        const y = button.y - button.height / 2;
+
+        ctx.fillStyle = unlocked ? "rgba(88, 67, 43, 0.92)" : "rgba(24, 29, 36, 0.92)";
+        ctx.fillRect(x, y, button.width, button.height);
+        ctx.strokeStyle = unlocked ? "#d6b06a" : "rgba(154, 154, 154, 0.45)";
+        ctx.strokeRect(x, y, button.width, button.height);
+        ctx.fillStyle = unlocked ? "#ead39a" : "#777b7d";
+        ctx.font = "700 15px Georgia";
+        ctx.fillText(`LEVEL ${i + 1}`, button.x, button.y - 12);
+        ctx.font = "12px Georgia";
+        ctx.fillText(unlocked ? level.name : "LOCKED", button.x, button.y + 12);
+      }
+
+      this.drawStateButton("back", "BACK");
     } else {
       this.drawPanel(620, 420);
 
@@ -368,7 +428,24 @@ export class Renderer {
     ctx.fillText(label, button.x, button.y + 1);
   }
 
+  drawCompletionButton(x, y, width, height, label) {
+    const ctx = this.context;
+    ctx.fillStyle = "rgba(43, 49, 55, 0.96)";
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = "rgba(214, 176, 106, 0.9)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, width, height);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ead39a";
+    ctx.font = "700 16px Georgia";
+    ctx.fillText(label, x + width / 2, y + height / 2);
+  }
+
   destroy() {
     window.removeEventListener("resize", this.boundHandleResize);
+    if (window.visualViewport && this.boundHandleVisualViewport) {
+      window.visualViewport.removeEventListener("resize", this.boundHandleVisualViewport);
+    }
   }
 }

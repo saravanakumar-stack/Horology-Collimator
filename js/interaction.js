@@ -51,6 +51,7 @@ export class InteractionManager {
 
   update(input) {
     const pointer = input.getPointer();
+    this.pointerType = pointer.pointerType;
 
     if (input.wasKeyPressed("Escape") && this.selectedObject) {
       this.selectedObject.selected = false;
@@ -108,7 +109,7 @@ export class InteractionManager {
 
     if (input.wasPointerReleased()) {
       if (this.draggedObject && this.puzzle && this.draggedObject.type === "gear") {
-        const result = this.puzzle.tryPlaceGear();
+        const result = this.puzzle.tryPlaceGear(this.draggedObject);
         if (this.audio) {
           this.audio.play(result === "invalid" ? "invalid" : (result === "placed" ? "placed" : "completion"));
         }
@@ -141,12 +142,31 @@ export class InteractionManager {
   }
 
   findTopmostObject(x, y) {
+    const isTouch = this.pointerIsTouch();
+    const touchSlop = isTouch ? 34 : 0;
+
     for (let i = this.objects.length - 1; i >= 0; i -= 1) {
-      if (this.objects[i].contains(x, y)) {
-        return this.objects[i];
+      const object = this.objects[i];
+      if (object.type === "gear" || object.type === "valve") {
+        const dx = x - object.x;
+        const dy = y - object.y;
+        const radius = object.radius + touchSlop;
+        if (dx * dx + dy * dy <= radius * radius) {
+          return object;
+        }
+      } else if (object.type === "escapement") {
+        const halfWidth = object.width / 2 + touchSlop;
+        const halfHeight = object.height / 2 + touchSlop;
+        if (Math.abs(x - object.x) <= halfWidth && Math.abs(y - object.y) <= halfHeight) {
+          return object;
+        }
       }
     }
     return null;
+  }
+
+  pointerIsTouch() {
+    return this.pointerType === "touch";
   }
 
   destroy() {

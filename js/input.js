@@ -16,7 +16,9 @@ export class Input {
       released: false,
       hover: false,
       inside: false,
-      id: null
+      id: null,
+      pointerType: null,
+      primary: false
     };
 
     this.keys = new Map();
@@ -27,6 +29,7 @@ export class Input {
     this.boundPointerUp = (event) => this.handlePointerUp(event);
     this.boundPointerCancel = (event) => this.handlePointerCancel(event);
     this.boundPointerLeave = () => this.handlePointerLeave();
+    this.boundLostPointerCapture = (event) => this.handleLostPointerCapture(event);
     this.boundKeyDown = (event) => this.handleKeyDown(event);
     this.boundKeyUp = (event) => this.handleKeyUp(event);
     this.boundWindowBlur = () => this.reset();
@@ -40,6 +43,7 @@ export class Input {
     this.canvas.addEventListener("pointerup", this.boundPointerUp);
     this.canvas.addEventListener("pointercancel", this.boundPointerCancel);
     this.canvas.addEventListener("pointerleave", this.boundPointerLeave);
+    this.canvas.addEventListener("lostpointercapture", this.boundLostPointerCapture);
     window.addEventListener("keydown", this.boundKeyDown);
     window.addEventListener("keyup", this.boundKeyUp);
     window.addEventListener("blur", this.boundWindowBlur);
@@ -64,6 +68,10 @@ export class Input {
   }
 
   handlePointerDown(event) {
+    if (!event.isPrimary && this.pointer.id === null) {
+      return;
+    }
+
     const position = this.getPointerPosition(event);
 
     if (!position.inside) {
@@ -81,9 +89,15 @@ export class Input {
 
     this.pointer.down = true;
     this.pointer.id = event.pointerId;
+    this.pointer.pointerType = event.pointerType || null;
+    this.pointer.primary = event.isPrimary === true;
 
     if (typeof this.canvas.setPointerCapture === "function") {
-      this.canvas.setPointerCapture(event.pointerId);
+      try {
+        this.canvas.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // Pointer capture may be unavailable after a browser navigation gesture.
+      }
     }
 
     event.preventDefault();
@@ -140,15 +154,22 @@ export class Input {
     this.pointer.down = false;
     this.pointer.released = true;
     this.pointer.id = null;
+    this.pointer.pointerType = null;
+    this.pointer.primary = false;
   }
 
-  handlePointerLeave() {
-    if (this.pointer.down) {
+  handleLostPointerCapture(event) {
+    if (this.pointer.id !== null && event.pointerId !== this.pointer.id) {
       return;
     }
 
-    this.pointer.hover = false;
-    this.pointer.inside = false;
+    if (this.pointer.down) {
+      this.pointer.released = true;
+    }
+    this.pointer.down = false;
+    this.pointer.id = null;
+    this.pointer.pointerType = null;
+    this.pointer.primary = false;
   }
 
   handleKeyDown(event) {
@@ -238,6 +259,8 @@ export class Input {
     this.pointer.hover = false;
     this.pointer.inside = false;
     this.pointer.id = null;
+    this.pointer.pointerType = null;
+    this.pointer.primary = false;
     this.keys.clear();
     this.pressedKeys.clear();
   }
@@ -248,6 +271,8 @@ export class Input {
     this.canvas.removeEventListener("pointerup", this.boundPointerUp);
     this.canvas.removeEventListener("pointercancel", this.boundPointerCancel);
     this.canvas.removeEventListener("pointerleave", this.boundPointerLeave);
+    this.canvas.removeEventListener("lostpointercapture", this.boundLostPointerCapture);
+    this.canvas.removeEventListener("contextmenu", this.boundContextMenu);
     window.removeEventListener("keydown", this.boundKeyDown);
     window.removeEventListener("keyup", this.boundKeyUp);
     window.removeEventListener("blur", this.boundWindowBlur);

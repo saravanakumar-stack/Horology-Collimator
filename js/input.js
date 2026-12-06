@@ -175,11 +175,30 @@ export class Input {
   }
 
   isKeyDown(code) {
-    return this.keys.get(code) === true;
+    const normalizedCode = this.normalizeCode(code);
+    return this.keys.get(normalizedCode) === true;
   }
 
   wasKeyPressed(code) {
-    return this.pressedKeys.has(code);
+    const normalizedCode = this.normalizeCode(code);
+    return this.pressedKeys.has(normalizedCode);
+  }
+
+  normalizeCode(code) {
+    if (typeof code !== "string") {
+      return code;
+    }
+
+    const normalized = code.toLowerCase();
+    if (["w", "a", "s", "d"].includes(normalized)) {
+      return `Key${normalized.toUpperCase()}`;
+    }
+
+    if (normalized === "escape" || normalized === "esc") {
+      return "Escape";
+    }
+
+    return code;
   }
 
   isPointerDown() {

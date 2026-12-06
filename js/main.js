@@ -8,3 +8,7 @@ if (!canvas) {
 
 const game = new Game(canvas);
 game.initialize();
+
+window.addEventListener("pagehide", () => {
+  game.destroy();
+}, { once: true });

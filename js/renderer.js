@@ -14,10 +14,15 @@ export class Renderer {
     this.logicalWidth = logicalWidth;
     this.logicalHeight = logicalHeight;
     this.pixelRatio = 0;
+    this.background = null;
     this.boundHandleResize = () => this.resize();
 
     window.addEventListener("resize", this.boundHandleResize);
     this.resize();
+  }
+
+  setBackground(background) {
+    this.background = background;
   }
 
   resize() {
@@ -45,6 +50,12 @@ export class Renderer {
 
   clear() {
     this.context.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
+  }
+
+  renderBackground() {
+    if (this.background) {
+      this.background.render(this.context);
+    }
   }
 
   destroy() {

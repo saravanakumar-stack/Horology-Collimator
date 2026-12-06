@@ -1,9 +1,15 @@
 import { Renderer } from "./renderer.js";
+import { PocketWatchBackground } from "./background.js";
 
 export class Game {
   constructor(canvas) {
     this.canvas = canvas;
     this.renderer = new Renderer(canvas);
+    this.background = new PocketWatchBackground(
+      this.renderer.logicalWidth,
+      this.renderer.logicalHeight
+    );
+    this.renderer.setBackground(this.background);
     this.running = false;
     this.frameRequest = null;
     this.lastTimestamp = null;
@@ -48,6 +54,7 @@ export class Game {
 
   render() {
     this.renderer.clear();
+    this.renderer.renderBackground();
   }
 
   handleVisibility() {

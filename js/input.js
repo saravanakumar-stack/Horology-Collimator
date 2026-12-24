@@ -272,7 +272,6 @@ export class Input {
     this.canvas.removeEventListener("pointercancel", this.boundPointerCancel);
     this.canvas.removeEventListener("pointerleave", this.boundPointerLeave);
     this.canvas.removeEventListener("lostpointercapture", this.boundLostPointerCapture);
-    this.canvas.removeEventListener("contextmenu", this.boundContextMenu);
     window.removeEventListener("keydown", this.boundKeyDown);
     window.removeEventListener("keyup", this.boundKeyUp);
     window.removeEventListener("blur", this.boundWindowBlur);

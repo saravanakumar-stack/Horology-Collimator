@@ -28,6 +28,7 @@ export class Puzzle {
     this.feedback = levelConfig ? `Level ${levelConfig.id}: ${levelConfig.name}.` : "Position the brass gear and set pressure to 60%.";
     this.feedbackType = "neutral";
     this.feedbackTimer = 0;
+    this.moves = 0;
     this.initialPositions = new Map();
 
     for (let i = 0; i < this.gears.length; i += 1) {
@@ -77,6 +78,7 @@ export class Puzzle {
     this.sequenceTimer = 0;
     this.completed = false;
     this.activationProgress = 0;
+    this.moves = 0;
     if (this.indicator) {
       this.indicator.rotation = -0.12;
     }
@@ -103,6 +105,7 @@ export class Puzzle {
     }
 
     this.setFeedback(`Pressure adjusted to ${this.pressure}%.`, "neutral", 1.5);
+    this.moves += 1;
     if (this.valve) {
       this.valve.rotation += direction * 0.10;
     }
@@ -152,6 +155,7 @@ export class Puzzle {
       gearEntity.y = socket.y;
       gearEntity.rotation = 0;
       gearEntity.placed = true;
+      this.moves += 1;
       this.setFeedback("Brass gear seated correctly.", "success", 2.5);
       this.checkActivation();
       return "placed";
@@ -262,7 +266,8 @@ export class Puzzle {
       feedback: this.feedback,
       feedbackType: this.feedbackType,
       sequenceStep: this.sequenceStep,
-      sequenceTimer: this.sequenceTimer
+      sequenceTimer: this.sequenceTimer,
+      moves: this.moves
     };
   }
 

@@ -43,3 +43,36 @@ export function applyAngularDamping(speed, damping, deltaTime) {
   const factor = Math.exp(-Math.max(0, damping) * deltaTime);
   return speed * factor;
 }
+
+/**
+ * Models a mechanical escapement producing periodic tick-tock impulses.
+ */
+export class EscapementPhysics {
+  constructor(tickInterval = 0.5, impulse = 0.12) {
+    this.tickInterval = Math.max(0.05, tickInterval);
+    this.impulse = impulse;
+    this.accumulator = 0;
+    this.direction = 1;
+    this.tickCount = 0;
+  }
+
+  update(deltaTime) {
+    if (deltaTime <= 0) {
+      return { ticked: false, impulse: 0, direction: this.direction };
+    }
+    this.accumulator += deltaTime;
+    if (this.accumulator >= this.tickInterval) {
+      this.accumulator -= this.tickInterval;
+      this.direction *= -1;
+      this.tickCount += 1;
+      return { ticked: true, impulse: this.impulse * this.direction, direction: this.direction };
+    }
+    return { ticked: false, impulse: 0, direction: this.direction };
+  }
+
+  reset() {
+    this.accumulator = 0;
+    this.direction = 1;
+    this.tickCount = 0;
+  }
+}

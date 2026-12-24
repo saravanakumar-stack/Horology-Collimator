@@ -184,6 +184,19 @@ export class LevelManager {
     return true;
   }
 
+  getProgressPercentage() {
+    if (this.levels.length === 0) {
+      return 0;
+    }
+    return Math.round((this.unlocked / this.levels.length) * 100);
+  }
+
+  resetProgress() {
+    this.currentLevelIndex = 0;
+    this.unlocked = 1;
+    this.saveUnlocked();
+  }
+
   destroy() {
     this.levels = [];
   }

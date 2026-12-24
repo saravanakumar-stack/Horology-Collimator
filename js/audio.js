@@ -127,6 +127,11 @@ export class AudioManager {
       [330, 440, 554, 660].forEach((frequency, index) => {
         this.playTone(frequency, 0.35, "triangle", 0.16, index * 0.12);
       });
+    } else if (name === "escapementTick") {
+      this.playTone(880, 0.02, "square", 0.04);
+    } else if (name === "hint") {
+      this.playTone(523.25, 0.18, "sine", 0.12);
+      this.playTone(659.25, 0.22, "sine", 0.1, 0.09);
     }
   }
 

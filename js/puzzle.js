@@ -291,6 +291,21 @@ export class Puzzle {
     return this.levelConfig?.hint || "Align all gears and pressure.";
   }
 
+  getStarRating() {
+    if (!this.completed) {
+      return 0;
+    }
+    const parMoves = this.levelConfig?.parMoves ?? this.gears.length + 10;
+    const parTime = this.levelConfig?.parTime ?? 60;
+    if (this.errors === 0 && this.moves <= parMoves && this.elapsedTime <= parTime) {
+      return 3;
+    }
+    if (this.moves <= parMoves * 1.5 && this.elapsedTime <= parTime * 1.8) {
+      return 2;
+    }
+    return 1;
+  }
+
   getStatus() {
     const placedCount = this.gears.filter((gear) => gear.placed).length;
     return {

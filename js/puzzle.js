@@ -30,6 +30,7 @@ export class Puzzle {
     this.feedbackTimer = 0;
     this.moves = 0;
     this.elapsedTime = 0;
+    this.errors = 0;
     this.initialPositions = new Map();
 
     for (let i = 0; i < this.gears.length; i += 1) {
@@ -81,6 +82,7 @@ export class Puzzle {
     this.activationProgress = 0;
     this.moves = 0;
     this.elapsedTime = 0;
+    this.errors = 0;
     if (this.indicator) {
       this.indicator.rotation = -0.12;
     }
@@ -138,6 +140,7 @@ export class Puzzle {
             gearEntity.x = initial.x;
             gearEntity.y = initial.y;
           }
+          this.errors += 1;
           this.setFeedback(`Sequence error. Place gear ${this.sequenceStep + 1} first.`, "invalid", 3);
           return "invalid";
         }
@@ -169,6 +172,7 @@ export class Puzzle {
       gearEntity.x = initial.x;
       gearEntity.y = initial.y;
     }
+    this.errors += 1;
     this.setFeedback("Incorrect placement. Return the gear to its socket.", "invalid", 2.5);
     return "invalid";
   }
@@ -274,7 +278,8 @@ export class Puzzle {
       sequenceStep: this.sequenceStep,
       sequenceTimer: this.sequenceTimer,
       moves: this.moves,
-      elapsedTime: this.elapsedTime
+      elapsedTime: this.elapsedTime,
+      errors: this.errors
     };
   }
 

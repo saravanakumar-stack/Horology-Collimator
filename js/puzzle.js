@@ -272,6 +272,25 @@ export class Puzzle {
     }
   }
 
+  getHint() {
+    if (this.completed) {
+      return "Puzzle complete. Advance to the next level.";
+    }
+    const nextGearIndex = this.sequence
+      ? this.sequenceStep
+      : this.gears.findIndex((gear) => !gear.placed);
+    if (nextGearIndex >= 0 && nextGearIndex < this.gears.length) {
+      return `Seat gear ${nextGearIndex + 1} into its matching socket.`;
+    }
+    if (this.pressure < this.targetPressure) {
+      return `Increase pressure to ${this.targetPressure}%.`;
+    }
+    if (this.pressure > this.targetPressure) {
+      return `Decrease pressure to ${this.targetPressure}%.`;
+    }
+    return this.levelConfig?.hint || "Align all gears and pressure.";
+  }
+
   getStatus() {
     const placedCount = this.gears.filter((gear) => gear.placed).length;
     return {

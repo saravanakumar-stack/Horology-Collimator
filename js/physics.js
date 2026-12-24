@@ -95,3 +95,13 @@ export function gearsOverlap(gearA, gearB) {
   const minDistance = gearA.radius + gearB.radius;
   return dx * dx + dy * dy < minDistance * minDistance;
 }
+
+/**
+ * Clamps frame deltaTime to a safe range to prevent simulation tunneling.
+ */
+export function clampDeltaTime(deltaTime, maxDt = 0.05) {
+  if (!Number.isFinite(deltaTime) || deltaTime < 0) {
+    return 0;
+  }
+  return Math.min(deltaTime, maxDt);
+}

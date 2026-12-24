@@ -29,6 +29,7 @@ export class Puzzle {
     this.feedbackType = "neutral";
     this.feedbackTimer = 0;
     this.moves = 0;
+    this.elapsedTime = 0;
     this.initialPositions = new Map();
 
     for (let i = 0; i < this.gears.length; i += 1) {
@@ -79,6 +80,7 @@ export class Puzzle {
     this.completed = false;
     this.activationProgress = 0;
     this.moves = 0;
+    this.elapsedTime = 0;
     if (this.indicator) {
       this.indicator.rotation = -0.12;
     }
@@ -211,6 +213,10 @@ export class Puzzle {
       this.feedbackTimer -= deltaTime;
     }
 
+    if (!this.completed && deltaTime > 0) {
+      this.elapsedTime += deltaTime;
+    }
+
     if (this.sequence && this.sequenceTimer > 0 && this.sequenceStep > 0 && !this.completed) {
       this.sequenceTimer -= deltaTime;
       if (this.sequenceTimer <= 0) {
@@ -267,7 +273,8 @@ export class Puzzle {
       feedbackType: this.feedbackType,
       sequenceStep: this.sequenceStep,
       sequenceTimer: this.sequenceTimer,
-      moves: this.moves
+      moves: this.moves,
+      elapsedTime: this.elapsedTime
     };
   }
 

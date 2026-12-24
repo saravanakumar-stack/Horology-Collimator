@@ -19,6 +19,10 @@ export class AudioManager {
       return true;
     }
 
+    if (typeof window === "undefined") {
+      return false;
+    }
+
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) {
       return false;

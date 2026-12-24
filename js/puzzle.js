@@ -101,7 +101,9 @@ export class Puzzle {
     }
 
     this.setFeedback(`Pressure adjusted to ${this.pressure}%.`, "neutral", 1.5);
-    this.valve.rotation += direction * 0.10;
+    if (this.valve) {
+      this.valve.rotation += direction * 0.10;
+    }
     this.checkActivation();
     return "adjusted";
   }

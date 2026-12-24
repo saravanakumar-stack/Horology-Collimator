@@ -162,6 +162,24 @@ export class AudioManager {
     }
   }
 
+  muteAll() {
+    this.setMusicEnabled(false);
+    this.setEffectsEnabled(false);
+  }
+
+  isMuted() {
+    return !this.musicEnabled && !this.effectsEnabled;
+  }
+
+  getAudioState() {
+    return {
+      musicEnabled: this.musicEnabled,
+      effectsEnabled: this.effectsEnabled,
+      volume: this.volume,
+      muted: this.isMuted()
+    };
+  }
+
   destroy() {
     this.stopMusic();
     if (this.context) {

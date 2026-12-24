@@ -21,3 +21,14 @@ export function gearRatio(driverTeeth, drivenTeeth) {
 export function computeMeshedSpeed(driverSpeed, driverTeeth, drivenTeeth) {
   return -driverSpeed * gearRatio(driverTeeth, drivenTeeth);
 }
+
+/**
+ * Computes moment of inertia for a solid or hollow cylindrical brass gear.
+ */
+export function computeGearInertia(mass, outerRadius, innerRadius = 0) {
+  if (mass <= 0 || outerRadius <= 0) {
+    return 0;
+  }
+  const rInner = Math.max(0, Math.min(innerRadius, outerRadius));
+  return 0.5 * mass * (outerRadius * outerRadius + rInner * rInner);
+}

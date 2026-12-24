@@ -76,3 +76,12 @@ export class EscapementPhysics {
     this.tickCount = 0;
   }
 }
+
+/**
+ * Maps puzzle pressure (0–100) to a smooth angular speed scaling factor.
+ */
+export function pressureToSpeedFactor(pressure, targetPressure = 60) {
+  const safePressure = Math.max(0, Math.min(100, pressure));
+  const safeTarget = Math.max(1, targetPressure);
+  return 0.25 + (safePressure / safeTarget) * 0.75;
+}

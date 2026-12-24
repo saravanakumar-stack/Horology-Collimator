@@ -14,3 +14,10 @@ export function gearRatio(driverTeeth, drivenTeeth) {
   }
   return driverTeeth / drivenTeeth;
 }
+
+/**
+ * Computes the angular speed of a meshed driven gear (reversed direction).
+ */
+export function computeMeshedSpeed(driverSpeed, driverTeeth, drivenTeeth) {
+  return -driverSpeed * gearRatio(driverTeeth, drivenTeeth);
+}

@@ -32,3 +32,14 @@ export function computeGearInertia(mass, outerRadius, innerRadius = 0) {
   const rInner = Math.max(0, Math.min(innerRadius, outerRadius));
   return 0.5 * mass * (outerRadius * outerRadius + rInner * rInner);
 }
+
+/**
+ * Applies exponential angular damping to a rotating gear's speed.
+ */
+export function applyAngularDamping(speed, damping, deltaTime) {
+  if (deltaTime <= 0) {
+    return speed;
+  }
+  const factor = Math.exp(-Math.max(0, damping) * deltaTime);
+  return speed * factor;
+}

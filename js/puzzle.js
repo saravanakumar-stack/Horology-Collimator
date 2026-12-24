@@ -1,3 +1,5 @@
+import { distance } from "./utils.js";
+
 export class Puzzle {
   constructor(gear, valve, indicator, levelConfig = null) {
     this.gear = gear;
@@ -121,10 +123,7 @@ export class Puzzle {
       return "invalid";
     }
 
-    const dx = gearEntity.x - socket.x;
-    const dy = gearEntity.y - socket.y;
-
-    if (Math.sqrt(dx * dx + dy * dy) <= socket.radius) {
+    if (distance(gearEntity.x, gearEntity.y, socket.x, socket.y) <= socket.radius) {
       if (this.sequence) {
         const expectedGear = this.gears[this.sequenceStep];
         if (expectedGear && gearEntity !== expectedGear) {

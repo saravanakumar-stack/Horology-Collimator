@@ -85,3 +85,13 @@ export function pressureToSpeedFactor(pressure, targetPressure = 60) {
   const safeTarget = Math.max(1, targetPressure);
   return 0.25 + (safePressure / safeTarget) * 0.75;
 }
+
+/**
+ * Checks whether two circular gears overlap in 2D space.
+ */
+export function gearsOverlap(gearA, gearB) {
+  const dx = gearB.x - gearA.x;
+  const dy = gearB.y - gearA.y;
+  const minDistance = gearA.radius + gearB.radius;
+  return dx * dx + dy * dy < minDistance * minDistance;
+}

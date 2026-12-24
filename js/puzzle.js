@@ -306,6 +306,20 @@ export class Puzzle {
     return 1;
   }
 
+  getSummary() {
+    return {
+      completed: this.completed,
+      moves: this.moves,
+      errors: this.errors,
+      elapsedTime: this.elapsedTime,
+      streak: this.streak,
+      bestStreak: this.bestStreak,
+      stars: this.getStarRating(),
+      pressure: this.pressure,
+      targetPressure: this.targetPressure
+    };
+  }
+
   getStatus() {
     const placedCount = this.gears.filter((gear) => gear.placed).length;
     return {

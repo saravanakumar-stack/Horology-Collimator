@@ -96,6 +96,24 @@ export const LEVELS = Object.freeze([
   }
 ]);
 
+const STORAGE_KEY = "horology-unlocked-level";
+
+export function validateLevelConfig(level) {
+  if (!level || typeof level !== "object") {
+    return false;
+  }
+  if (!Number.isInteger(level.id) || typeof level.name !== "string") {
+    return false;
+  }
+  if (!Array.isArray(level.gears) || level.gears.length === 0) {
+    return false;
+  }
+  if (!level.valve || !level.indicator) {
+    return false;
+  }
+  return level.targetPressure >= 0 && level.targetPressure <= 100;
+}
+
 export class LevelManager {
   constructor() {
     this.levels = LEVELS;
@@ -105,7 +123,7 @@ export class LevelManager {
 
   loadUnlocked() {
     try {
-      const saved = Number(sessionStorage.getItem("horology-unlocked-level"));
+      const saved = Number(sessionStorage.getItem(STORAGE_KEY));
       if (Number.isInteger(saved) && saved >= 1 && saved <= this.levels.length) {
         return saved;
       }
@@ -117,7 +135,7 @@ export class LevelManager {
 
   saveUnlocked() {
     try {
-      sessionStorage.setItem("horology-unlocked-level", String(this.unlocked));
+      sessionStorage.setItem(STORAGE_KEY, String(this.unlocked));
     } catch (error) {
       // Progress still remains available for the lifetime of this manager.
     }
